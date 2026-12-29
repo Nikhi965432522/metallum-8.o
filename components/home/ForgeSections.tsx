@@ -6,7 +6,8 @@ import type { EventItem } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { socialContent } from "@/content/social";
 import { AboutPanel } from "./panels/AboutPanel";
-import { EventsRing } from "./EventsRing";
+import { CategoryList, ContactForm, Stats, TiltFrame, Toolkit } from "./Showcase";
+import { EventsScroll } from "./EventsScroll";
 import { SponsorsPanel } from "./panels/SponsorsPanel";
 import { TeamPanel } from "./panels/TeamPanel";
 import type { LivePanelSectionsProp } from "./PanelShell";
@@ -40,15 +41,19 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
   return (
     <section ref={ref} id={id} className="mx-auto w-full max-w-5xl scroll-mt-20 px-5 py-20 sm:py-28">
-      <h2 className="mb-10 max-w-[18ch] bg-[linear-gradient(100deg,var(--color-text)_40%,#C0C5CC_60%,#4169E1)] bg-clip-text font-display text-[clamp(2.5rem,8vw,5rem)] font-bold uppercase leading-[0.95] text-transparent">
-        {title}
-      </h2>
+      <header className="mb-12 text-center">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.3em] text-[var(--color-accent)]">Metallum 8.0</p>
+        <h2 className="mt-3 text-balance text-[clamp(2.4rem,8vw,5.5rem)] font-black uppercase leading-[0.95] tracking-tight text-[var(--color-text)]">
+          {title}
+        </h2>
+        <span aria-hidden="true" className="mx-auto mt-6 block h-1.5 w-28 rounded-full bg-[var(--color-accent)]" />
+      </header>
       {children}
     </section>
   );
 }
 
-const LINKS = ["about", "events", "sponsors", "team"];
+const LINKS = ["events", "team", "about", "contact"];
 
 export function ForgeSections({
   events,
@@ -67,7 +72,11 @@ export function ForgeSections({
   const links = socialContent.links.filter((l) => l.href.trim().length > 0);
 
   return (
-    <div className="relative z-[25] border-t border-[#4169E1]/50 bg-[var(--color-bg)]/75 bg-[radial-gradient(60%_30%_at_80%_10%,rgba(65,105,225,0.12),transparent),radial-gradient(50%_25%_at_10%_55%,rgba(59,130,246,0.12),transparent)] text-[var(--color-text)]">
+    <div className="relative z-[25] border-t border-[#4169E1]/50 bg-[var(--color-bg)]/30 bg-[radial-gradient(60%_30%_at_80%_10%,rgba(65,105,225,0.12),transparent),radial-gradient(50%_25%_at_10%_55%,rgba(59,130,246,0.12),transparent)] text-[var(--color-text)]">
+      <Section id="glance" title="At a glance">
+        <Stats events={events} />
+      </Section>
+
       <Section id="craft" title="Born in the furnace">
         <div className="grid gap-10 md:grid-cols-3">
           {[
@@ -85,12 +94,15 @@ export function ForgeSections({
       </Section>
 
       <Section id="about" title="More than a festival. A materials revolution.">
+        <TiltFrame />
         <AboutPanel />
       </Section>
 
-      <Section id="events" title="Enter the forge">
-        <EventsRing events={events} />
+      <Section id="categories" title="What we offer">
+        <CategoryList />
       </Section>
+
+      <EventsScroll events={events} />
 
       {GALLERY.length > 0 ? (
         <Section id="gallery" title="Gallery">
@@ -125,6 +137,12 @@ export function ForgeSections({
 
       <Section id="team" title="The people behind it">
         <TeamPanel config={siteSections?.team} />
+      </Section>
+
+      <Toolkit />
+
+      <Section id="contact" title="Get in touch">
+        <ContactForm email={siteSections?.sponsors.contactEmail} />
       </Section>
 
       <footer className="border-t border-[var(--color-border)] px-5 py-16 text-center">

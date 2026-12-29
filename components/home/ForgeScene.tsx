@@ -3,22 +3,12 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-const noise = (a: number, b: number) =>
-  Math.sin(a * 1.7 + b * 2) * Math.sin(b * 3 - a * 0.9) + 0.5 * Math.sin(a * 3.7 - b);
-
-export default function ForgeScene({
-  light = false,
-  onError,
-}: {
-  light?: boolean;
-  onError?: () => void;
-}) {
+export default function ForgeScene({ light = false, onError }: { light?: boolean; onError?: () => void }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-
     const small = window.innerWidth < 1024;
     let renderer: THREE.WebGLRenderer;
     try {
@@ -32,112 +22,86 @@ export default function ForgeScene({
     host.prepend(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(light ? 0xeef0f3 : 0x030202);
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+    const back = light ? 0xe7ecf2 : 0x060b10;
+    scene.background = new THREE.Color(back);
+    scene.fog = new THREE.Fog(back, 11, 24);
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 60);
 
-    // Softboxes around the model give the chrome its long highlights
+    // Light strips that the polished steel reflects
     const studio = new THREE.Scene();
-    studio.background = new THREE.Color(light ? 0x8a9099 : 0x050505);
-    const panel = new THREE.PlaneGeometry(1, 1);
-    const panelMats: THREE.Material[] = [];
-    [
-      [0xffffff, 0, 8, 4, 12, 2],
-      [0xffffff, -9, 1, -3, 2, 9],
-      [0x2f55e0, 8, -3, 2, 7, 3],
-      [0x4169e1, -3, -8, 3, 10, 2],
-      [0xcfd8e6, 3, 2, -9, 9, 1],
-    ].forEach(([colour, x, y, z, w, h]) => {
-      const mat = new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide });
-      mat.color.multiplyScalar(2.4);
-      panelMats.push(mat);
-      const box = new THREE.Mesh(panel, mat);
-      box.position.set(x, y, z);
-      box.scale.set(w, h, 1);
-      box.lookAt(0, 0, 0);
-      studio.add(box);
-    });
+    studio.background = new THREE.Color(light ? 0x9aa6b4 : 0x0b1117);
+    const plane = new THREE.PlaneGeometry(1, 1);
+    const stripMats = [0xffffff, 0x9fd4e8, 0x4169e1].map(
+      (color) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+    );
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const strip = new THREE.Mesh(plane, stripMats[i % 3]);
+      strip.position.set(Math.cos(a) * 10, Math.sin(a) * 10, 3 + (i % 4) * 2);
+      strip.scale.set(1.2 + (i % 3), 3, 1);
+      strip.lookAt(0, 0, 0);
+      studio.add(strip);
+    }
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const env = pmrem.fromScene(studio, 0.03);
+    const env = pmrem.fromScene(studio, 0.02);
     scene.environment = env.texture;
 
-    const chrome = new THREE.MeshStandardMaterial({
-      color: light ? 0xb9bec6 : 0x8d8a88,
-      metalness: 1,
-      roughness: 0.09,
-      side: THREE.DoubleSide,
-    });
-    const molten = new THREE.MeshStandardMaterial({
-      color: 0x2450ff,
-      emissive: 0x2f5cff,
-      emissiveIntensity: 1.8,
-      side: THREE.DoubleSide,
-    });
+    const steel = new THREE.MeshStandardMaterial({ color: 0xb8c8d4, metalness: 1, roughness: 0.16 });
+    const dim = new THREE.MeshStandardMaterial({ color: 0x5d7484, metalness: 1, roughness: 0.24 });
+    const geometries: THREE.BufferGeometry[] = [];
+    const vortex = new THREE.Group();
+    scene.add(vortex);
 
-    const spine = new THREE.CatmullRomCurve3(
-      [[-9, -3.6, -1], [-5, -1.6, 0.5], [-1.5, -0.8, 0], [1.5, 0.3, 0.8], [4, 2, 0], [8, 3.6, -1.5]].map(
-        ([x, y, z]) => new THREE.Vector3(x, y, z)
-      )
-    );
-    const along = small ? 220 : 380;
-    const around = small ? 64 : 100;
-    const body = new THREE.TubeGeometry(spine, along, 1, around);
-    const pos = body.attributes.position as THREE.BufferAttribute;
-    const p = new THREE.Vector3();
-    const centre = new THREE.Vector3();
-    for (let i = 0; i <= along; i++) {
-      const u = i / along;
-      spine.getPointAt(u, centre);
-      for (let j = 0; j <= around; j++) {
-        const k = i * (around + 1) + j;
-        const a = (j / around) * Math.PI * 2;
-        const swell =
-          (0.35 + 1.6 * Math.sin(u * Math.PI)) *
-          (1 + 0.28 * noise(u * 14, Math.cos(a) * 2) + 0.14 * noise(Math.sin(a) * 3, u * 26));
-        p.fromBufferAttribute(pos, k).sub(centre).multiplyScalar(swell).add(centre);
-        pos.setXYZ(k, p.x, p.y, p.z);
+    // A pointed, flat blade that starts at the origin and reaches along +Y
+    const blade = new THREE.ConeGeometry(0.5, 1, 4);
+    blade.translate(0, 0.5, 0);
+    geometries.push(blade);
+
+    function crown(count: number, radius: number, length: number, width: number, z: number, lean: number, material: THREE.Material) {
+      const mesh = new THREE.InstancedMesh(blade, material, count);
+      const dummy = new THREE.Object3D();
+      dummy.rotation.order = "ZYX";
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const vary = 0.8 + 0.35 * Math.abs(Math.sin(i * 2.3));
+        dummy.position.set(-Math.sin(a) * radius, Math.cos(a) * radius, (i % 3) * 0.12);
+        dummy.rotation.set(0.45, 0.5, a + lean);
+        dummy.scale.set(width, length * vary, width * 0.25);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
       }
+      mesh.position.z = z;
+      vortex.add(mesh);
+      return mesh;
     }
-    body.computeVertexNormals();
 
-    // Drop triangles to open holes, and hand a few patches to the glowing material
-    const index = body.index!.array;
-    const metal: number[] = [];
-    const glow: number[] = [];
-    for (let t = 0; t < index.length; t += 3) {
-      const k = index[t];
-      const u = Math.floor(k / (around + 1)) / along;
-      const a = ((k % (around + 1)) / around) * Math.PI * 2;
-      const hole = noise(u * 34 + Math.sin(a), Math.sin(a) * 2.6 + Math.cos(a));
-      if (hole > 0.75 && u < 0.62) continue;
-      const hot = noise(u * 17 + 2, Math.cos(a) * 2.2 + 1) > 0.95 && u > 0.38;
-      (hot ? glow : metal).push(index[t], index[t + 1], index[t + 2]);
+    const crowns = [
+      crown(48, 0.15, 0.8, 0.12, -4.2, 0.9, steel),
+      crown(72, 0.7, 0.8, 0.14, -3.6, 0.7, dim),
+      crown(120, 2.2, 1.9, 0.2, -2, 0.45, steel),
+      crown(96, 2.6, 2.3, 0.24, -3, 0.65, dim),
+      crown(90, 4.8, 2.6, 0.34, -2.6, 0.9, dim),
+      crown(70, 7, 3.2, 0.5, -1.8, 1.05, steel),
+    ];
+
+    function torus(radius: number, tube: number, arc: number, z: number, material: THREE.Material) {
+      const geometry = new THREE.TorusGeometry(radius, tube, 16, 180, arc);
+      geometries.push(geometry);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.z = z;
+      vortex.add(mesh);
+      return mesh;
     }
-    body.setIndex(metal.concat(glow));
-    body.addGroup(0, metal.length, 0);
-    body.addGroup(metal.length, glow.length, 1);
 
-    const sculpture = new THREE.Group();
-    scene.add(sculpture);
-    sculpture.add(new THREE.Mesh(body, [chrome, molten]));
-
-    // Thin strands winding around the body
-    const strands = [0, 1, 2, 3, 4].map((s) => {
-      const points = Array.from({ length: 50 }, (_, i) => {
-        const u = i / 49;
-        const a = u * 7 + s * 1.26;
-        const r = 0.5 + 1.9 * Math.sin(u * Math.PI);
-        return spine
-          .getPointAt(u)
-          .add(new THREE.Vector3(0, Math.cos(a) * r, Math.sin(a) * r));
-      });
-      const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 200, 0.07 + (s % 2) * 0.06, 10);
-      sculpture.add(new THREE.Mesh(geo, chrome));
-      return geo;
+    // Two broad bands around the eye
+    const bands = [torus(1.55, 0.2, Math.PI * 2, -1.4, steel), torus(2.15, 0.24, Math.PI * 2, -1.1, dim)];
+    bands.forEach((band) => (band.scale.z = 0.35));
+    // Long sweeping curves that wrap the whole screen
+    const arcs = Array.from({ length: 22 }, (_, i) => {
+      const mesh = torus(5 + (i % 11) * 0.45, 0.025 + (i % 4) * 0.025, Math.PI * (0.5 + (i % 3) * 0.3), -3 + (i % 7) * 0.5, i % 2 ? steel : dim);
+      mesh.rotation.z = i * 0.9;
+      return mesh;
     });
-
-    const lamp = new THREE.PointLight(0x2f55e0, 40, 14);
-    lamp.position.set(1.5, 0.5, 2.5);
-    scene.add(lamp);
 
     function resize() {
       const { clientWidth: w, clientHeight: h } = host!;
@@ -145,35 +109,36 @@ export default function ForgeScene({
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      camera.position.z = Math.min(20, Math.max(11, 12 / camera.aspect));
-      // Stand the sculpture more upright on phones
-      sculpture.rotation.z = camera.aspect < 0.8 ? 0.65 : 0;
+      vortex.scale.setScalar(Math.max(0.72, Math.min(1.2, camera.aspect / 1.6)));
     }
     resize();
     window.addEventListener("resize", resize);
-
-    const pointer = { x: 0, y: 0 };
-    function onPointer(e: PointerEvent) {
-      pointer.x = e.clientX / window.innerWidth - 0.5;
-      pointer.y = e.clientY / window.innerHeight - 0.5;
+    const mouse = { x: 0, y: 0 };
+    function move(e: PointerEvent) {
+      mouse.x = e.clientX / window.innerWidth - 0.5;
+      mouse.y = e.clientY / window.innerHeight - 0.5;
     }
-    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointermove", move, { passive: true });
 
     renderer.setAnimationLoop((now) => {
       const t = now / 1000;
-      const scroll = window.scrollY / window.innerHeight;
-      sculpture.rotation.x = Math.sin(t * 0.25) * 0.35 + scroll * 0.6 + pointer.y * 0.4;
-      sculpture.rotation.y = Math.sin(t * 0.18) * 0.2 + pointer.x * 0.5;
-      molten.emissiveIntensity = 1.6 + Math.sin(t * 2) * 0.35;
+      const scroll = window.scrollY * 0.0008;
+      crowns.forEach((ring, i) => {
+        ring.rotation.z = (i % 2 ? -1 : 1) * (t * (0.16 - i * 0.022) + scroll);
+      });
+      arcs.forEach((arc, i) => (arc.rotation.z = i * 0.9 + t * (0.03 + (i % 5) * 0.012) + scroll));
+      // Gentle push into the tunnel as the page scrolls
+      camera.position.set(mouse.x * 1.8, -mouse.y * 1.2, 9 - Math.min(2.5, scroll));
+      camera.lookAt(0, 0, -2);
       renderer.render(scene, camera);
     });
 
     return () => {
       renderer.setAnimationLoop(null);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointer);
-      [body, panel, ...strands].forEach((g) => g.dispose());
-      [chrome, molten, ...panelMats].forEach((m) => m.dispose());
+      window.removeEventListener("pointermove", move);
+      [...geometries, plane].forEach((g) => g.dispose());
+      [steel, dim, ...stripMats].forEach((m) => m.dispose());
       env.dispose();
       pmrem.dispose();
       renderer.dispose();
@@ -183,7 +148,8 @@ export default function ForgeScene({
 
   return (
     <div ref={hostRef} className="absolute inset-0">
-      <div className={`absolute inset-0 ${light ? "bg-white/55" : "bg-black/35"}`} />
+      {/* Softens the metal so text stays readable */}
+      <div className={`absolute inset-0 ${light ? "bg-white/55" : "bg-black/40"}`} />
     </div>
   );
 }
