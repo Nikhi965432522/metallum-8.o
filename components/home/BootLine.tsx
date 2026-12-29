@@ -37,7 +37,7 @@ export function BootLine({ text, active }: BootLineProps) {
   return (
     <p
       aria-hidden="true"
-      className="min-h-[1.25rem] font-mono text-[12px] font-semibold tracking-[0.16em] text-[var(--color-accent)] motion-reduce:hidden"
+      className="min-h-[1.25rem] font-mono text-[12px] font-semibold tracking-[0.16em] text-[#6C8CFF] drop-shadow-[0_0_8px_rgba(59,130,246,0.7)] motion-reduce:hidden"
     >
       {active ? `${text.slice(0, visibleCount)}${visibleCount < text.length ? "_" : ""}` : ""}
     </p>

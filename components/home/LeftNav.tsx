@@ -37,9 +37,9 @@ export function StageMenuButton({
       onClick={onClick}
       aria-expanded={expanded}
       aria-controls="stage-mobile-nav"
-      className="hud-btn-press inline-flex min-h-[44px] min-w-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] lg:hidden"
+      className="hud-btn-press inline-flex min-h-[44px] min-w-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C8CFF] lg:hidden"
     >
-      <span className="hud-btn-clip inline-flex min-h-[44px] bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+      <span className="hud-btn-clip inline-flex min-h-[44px] bg-[linear-gradient(135deg,#C0C5CC_0%,#3a4049_35%,#20242b_65%,#4169E1_100%)] p-[1px] hover:bg-none hover:bg-[var(--color-accent)]">
         <span className="hud-btn-clip inline-flex min-h-[42px] items-center gap-2 bg-[var(--color-surface)] px-3.5 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
           <span className="text-[var(--color-accent)]">MENU</span>
           <svg
@@ -223,7 +223,7 @@ export function LeftNav({
                     onBlur={scheduleHidePreview}
                     className={
                       isActive
-                        ? "group flex min-h-11 items-center gap-2 font-display text-[22px] font-bold uppercase leading-none tracking-wide text-[var(--color-accent)]"
+                        ? "group flex min-h-11 items-center gap-2 font-display text-[22px] font-bold uppercase leading-none tracking-wide text-[var(--color-accent)] drop-shadow-[0_0_10px_rgba(65,105,225,0.55)]"
                         : "group flex min-h-11 items-center gap-2 font-display text-[22px] font-bold uppercase leading-none tracking-wide text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-text)] focus-visible:text-[var(--color-text)]"
                     }
                   >
@@ -269,7 +269,7 @@ export function LeftNav({
           aria-modal="true"
           aria-label="Stage navigation menu"
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-y-auto overscroll-contain bg-[var(--color-bg)] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] lg:hidden"
+          className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-y-auto overscroll-contain bg-[var(--color-bg)] bg-[radial-gradient(90%_50%_at_100%_100%,rgba(65,105,225,0.18),transparent)] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] lg:hidden"
         >
           <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
             <div className="flex flex-col items-start gap-1">
@@ -293,9 +293,9 @@ export function LeftNav({
                 setMobileOpen(false);
                 triggerRef.current?.focus();
               }}
-              className="hud-btn-press inline-flex min-h-[44px] min-w-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              className="hud-btn-press inline-flex min-h-[44px] min-w-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C8CFF]"
             >
-              <span className="hud-btn-clip inline-flex min-h-[44px] bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+              <span className="hud-btn-clip inline-flex min-h-[44px] bg-[linear-gradient(135deg,#C0C5CC_0%,#3a4049_35%,#20242b_65%,#4169E1_100%)] p-[1px] hover:bg-none hover:bg-[var(--color-accent)]">
                 <span className="hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
                   CLOSE
                 </span>

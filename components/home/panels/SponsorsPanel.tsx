@@ -87,11 +87,11 @@ export function SponsorsPanel({
                         <div
                           key={sponsor.name}
                           style={{ backgroundColor: tierColour }}
-                          className="hud-card-clip p-[1px]"
+                          className="hud-card-clip p-[1px] transition-[transform,box-shadow] duration-300 ease-out hover:[transform:perspective(800px)_rotateX(7deg)_rotateY(-7deg)_translateY(-4px)] motion-reduce:transition-none motion-reduce:hover:[transform:none]"
                         >
-                          <div className="hud-card-clip space-y-3 bg-[var(--color-bg)] p-4">
+                          <div className="hud-card-clip h-full space-y-3 bg-[var(--color-surface-glass)] backdrop-blur-md shadow-[inset_0_1px_0_var(--color-specular),0_5px_0_rgba(0,0,0,0.14),0_18px_30px_-14px_rgba(0,0,0,0.4)] p-4">
                             {hasLogo ? (
-                              <div className="relative h-24 w-full overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[#E8E6E1]">
+                              <div className="relative h-24 w-full overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[#E8E6E1]">
                                 <Image
                                   src={sponsor.logoPath}
                                   alt={`${sponsor.name} logo`}
@@ -102,7 +102,7 @@ export function SponsorsPanel({
                                 />
                               </div>
                             ) : (
-                              <div className="flex h-24 w-full items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-center">
+                              <div className="flex h-24 w-full items-center justify-center rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-center">
                                 <span className="font-mono text-[12px] text-[var(--color-muted)]">
                                   {sponsor.name}
                                 </span>
@@ -135,7 +135,7 @@ export function SponsorsPanel({
           })}
         </div>
       ) : (
-        <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+        <div className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] backdrop-blur-md shadow-[inset_0_1px_0_var(--color-specular),0_5px_0_rgba(0,0,0,0.14),0_18px_30px_-14px_rgba(0,0,0,0.4)] p-5">
           <p className="text-[14px] text-[var(--color-muted)]">
             {config.emptyMessage}
           </p>
@@ -161,7 +161,7 @@ export function SponsorsPanel({
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-white p-2 sm:p-3">
+            <div className="overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-white p-2 sm:p-3">
               <Image
                 src={config.pastSponsorsImage}
                 alt={config.pastSponsorsImageAlt}
@@ -177,7 +177,7 @@ export function SponsorsPanel({
 
       <SlashDivider />
 
-      <section className="space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+      <section className="space-y-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] backdrop-blur-md shadow-[inset_0_1px_0_var(--color-specular),0_5px_0_rgba(0,0,0,0.14),0_18px_30px_-14px_rgba(0,0,0,0.4)] p-5">
         <h3 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
           {config.contactHeading}
         </h3>
@@ -198,7 +198,7 @@ export function SponsorsPanel({
                 href={safeBrochureUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)] hover:opacity-90"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[14px] border border-[var(--color-accent)] bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)] hover:opacity-90"
               >
                 <svg
                   aria-hidden="true"
@@ -226,7 +226,7 @@ export function SponsorsPanel({
                       ? "Metallum-8.0-Sponsorship-Brochure.pdf"
                       : undefined
                   }
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                 >
                   <svg
                     aria-hidden="true"

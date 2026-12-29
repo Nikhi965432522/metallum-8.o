@@ -38,7 +38,7 @@ export function EventsPanel({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveCategory(category)}
-              className="hud-btn-press inline-flex min-h-11"
+              className={isSelected ? "hud-btn-press inline-flex min-h-11 drop-shadow-[0_5px_12px_rgba(65,105,225,0.45)]" : "hud-btn-press inline-flex min-h-11"}
             >
               <span
                 className={
@@ -70,18 +70,22 @@ export function EventsPanel({
           className="grid grid-cols-1 gap-4 min-[520px]:grid-cols-2"
         >
           {visibleEvents.map((event) => (
-            <EventCard
+            <div
               key={event.slug}
-              event={event}
-              questCode={event.questCode}
-              linkLabel={eventsContent.cardLinkLabel}
-            />
+              className="grid drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)] hover:drop-shadow-[0_18px_22px_rgba(65,105,225,0.35)] transition-[transform,filter] duration-300 ease-out hover:[transform:perspective(800px)_rotateX(7deg)_rotateY(-7deg)_translateY(-4px)] motion-reduce:transition-none motion-reduce:hover:[transform:none]"
+            >
+              <EventCard
+                event={event}
+                questCode={event.questCode}
+                linkLabel={eventsContent.cardLinkLabel}
+              />
+            </div>
           ))}
         </div>
       ) : (
         <div
           role="tabpanel"
-          className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5"
+          className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] backdrop-blur-md shadow-[inset_0_1px_0_var(--color-specular),0_5px_0_rgba(0,0,0,0.14),0_18px_30px_-14px_rgba(0,0,0,0.4)] p-5"
         >
           <p className="text-[14px] text-[var(--color-muted)]">
             {events.length === 0

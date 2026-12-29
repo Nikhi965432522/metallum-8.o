@@ -60,7 +60,7 @@ export function SpeedLinesBurst({ burstId }: { burstId: number }) {
             y1={`${line.y}`}
             x2={`${line.x2}`}
             y2={`${line.y - 3}`}
-            stroke={line.ember ? "#FF6A1A" : "#98A1AD"}
+            stroke={line.ember ? "#4169E1" : index % 3 === 0 ? "#6C8CFF" : "#C0C5CC"}
             strokeOpacity={line.ember ? 0.55 : 0.25}
             strokeWidth={line.ember ? "0.22" : "0.14"}
           />

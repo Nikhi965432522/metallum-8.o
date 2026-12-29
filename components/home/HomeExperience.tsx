@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -29,6 +30,9 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/lib/use-theme";
 import { BootLine } from "./BootLine";
+import { ForgeCursor } from "./ForgeCursor";
+import { ForgeLoader } from "./ForgeLoader";
+import { ForgeSections } from "./ForgeSections";
 import { HudFrame } from "./HudFrame";
 import { LeftNav, StageMenuButton } from "./LeftNav";
 import { PanelShell, type LivePanelSectionsProp } from "./PanelShell";
@@ -36,7 +40,7 @@ import { PreviewCard } from "./PreviewCard";
 import { SocialRail } from "./SocialRail";
 import { SpeedLinesBurst } from "./SpeedLinesBurst";
 
-const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
+const ForgeScene = dynamic(() => import("./ForgeScene"), {
   ssr: false,
 });
 
@@ -72,6 +76,31 @@ const SUMMARIES: Record<SceneId, string> = {
   team: teamContent.intro,
   accommodation: siteContent.accommodation.intro,
 };
+
+// Metallum 8.0 palette, applied in dark mode only so the light toggle still works.
+const METALLUM_THEME = {
+  "--color-bg": "#08090B",
+  "--color-surface": "#111418",
+  "--color-surface-glass": "rgba(17, 20, 24, 0.72)",
+  "--color-border": "rgba(192, 197, 204, 0.22)",
+  "--color-muted": "#9BA2AD",
+  "--color-text": "#FFFFFF",
+  "--color-accent": "#5B7FEA",
+  "--color-accent-text": "#FFFFFF",
+  "--color-specular": "rgba(192, 197, 204, 0.18)",
+} as CSSProperties;
+
+const METALLUM_LIGHT = {
+  "--color-bg": "#EEF0F3",
+  "--color-surface": "#FFFFFF",
+  "--color-surface-glass": "rgba(255, 255, 255, 0.72)",
+  "--color-border": "rgba(30, 36, 46, 0.18)",
+  "--color-muted": "#4A515C",
+  "--color-text": "#101216",
+  "--color-accent": "#2A49B8",
+  "--color-accent-text": "#FFFFFF",
+  "--color-specular": "rgba(255, 255, 255, 0.9)",
+} as CSSProperties;
 
 function computeDesktopOffsetX(
   panelOpen: boolean,
@@ -454,7 +483,7 @@ export function HomeExperience({
     authBannerMode === "authRequired" && !stageUser.isSignedIn;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={isLightTheme ? METALLUM_LIGHT : METALLUM_THEME}>
       {showAuthErrorBanner ? (
         <div className="relative z-30 mx-auto w-full max-w-[780px] px-4 pt-[max(1rem,env(safe-area-inset-top))]">
           <AuthErrorBanner
@@ -480,6 +509,65 @@ export function HomeExperience({
         aria-hidden="true"
         className="forge-stage-backdrop pointer-events-none fixed inset-0 z-0"
       />
+      <div aria-hidden="true" className="metallum-atmosphere !hidden pointer-events-none fixed inset-0 z-[1] overflow-hidden">
+        <div className="metallum-grid" />
+        <div className="metallum-glow metallum-glow-one" />
+        <div className="metallum-glow metallum-glow-two" />
+        <div className="metallum-orbit metallum-orbit-one"><span /></div>
+        <div className="metallum-orbit metallum-orbit-two"><span /></div>
+        <div className="metallum-scanline" />
+      </div>
+      <style jsx global>{`
+        .metallum-atmosphere { perspective: 1000px; }
+        .metallum-grid {
+          position: absolute; inset: 18% -15% -45%;
+          opacity: .16;
+          background-image: linear-gradient(rgba(65,105,225,.22) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(65,105,225,.22) 1px, transparent 1px);
+          background-size: 58px 58px;
+          transform: rotateX(66deg) scale(1.35);
+          transform-origin: center top;
+          mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 72%, transparent);
+          animation: metallum-grid-drift 22s linear infinite;
+        }
+        .metallum-glow {
+          position: absolute; width: min(48vw, 680px); aspect-ratio: 1;
+          border-radius: 50%; filter: blur(90px); opacity: .13;
+          background: #4169E1; animation: metallum-glow-pulse 9s ease-in-out infinite alternate;
+        }
+        .metallum-glow-one { top: 4%; left: 18%; }
+        .metallum-glow-two { right: -18%; bottom: -28%; background: #477dff; opacity: .09; animation-delay: -4s; }
+        .metallum-orbit {
+          position: absolute; width: min(64vw, 780px); aspect-ratio: 1;
+          border: 1px solid rgba(255,255,255,.07); border-radius: 50%;
+          left: 50%; top: 48%; transform: translate(-50%,-50%) rotateX(68deg) rotateZ(-18deg);
+          box-shadow: 0 0 45px rgba(65,105,225,.035), inset 0 0 45px rgba(65,105,225,.025);
+          animation: metallum-orbit-spin 38s linear infinite;
+        }
+        .metallum-orbit-two { width: min(82vw, 1020px); transform: translate(-50%,-50%) rotateX(68deg) rotateZ(32deg); animation-duration: 56s; animation-direction: reverse; }
+        .metallum-orbit span {
+          position: absolute; width: 7px; height: 7px; border-radius: 50%;
+          top: 10%; left: 18%; background: #8ea6ff;
+          box-shadow: 0 0 16px 4px rgba(65,105,225,.55);
+        }
+        .metallum-scanline {
+          position: absolute; inset: 0; opacity: .12;
+          background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(255,255,255,.12) 4px);
+          animation: metallum-scan 12s linear infinite;
+        }
+        @keyframes metallum-grid-drift { from { background-position: 0 0; } to { background-position: 0 116px; } }
+        @keyframes metallum-glow-pulse { from { transform: scale(.88); opacity: .08; } to { transform: scale(1.12); opacity: .18; } }
+        @keyframes metallum-orbit-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+        @keyframes metallum-scan { from { transform: translateY(-8%); } to { transform: translateY(8%); } }
+        @media (prefers-reduced-motion: reduce) {
+          .metallum-grid, .metallum-glow, .metallum-orbit, .metallum-scanline { animation: none !important; }
+        }
+        @media (max-width: 640px) {
+          .metallum-grid { background-size: 38px 38px; opacity: .11; }
+          .metallum-orbit { opacity: .55; }
+          .metallum-glow { filter: blur(65px); }
+        }
+      `}</style>
       {showFallbackImage ? (
         <div
           className={
@@ -515,16 +603,13 @@ export function HomeExperience({
               : "pointer-events-none fixed inset-0 z-0 opacity-100 transition-opacity duration-300"
           }
         >
-          <ParticleCanvas
-            offsetX={offsetX}
-            showStats={debugParticles}
-            intro={introActive}
-            onError={handleCanvasError}
-          />
+          <ForgeScene light={isLightTheme} onError={handleCanvasError} />
         </div>
       ) : null}
 
       <HudFrame />
+      <ForgeCursor />
+      <ForgeLoader />
       <SpeedLinesBurst burstId={burstId} />
 
       {process.env.NODE_ENV === "development" &&
@@ -551,15 +636,15 @@ export function HomeExperience({
 
       <section
         aria-label={siteContent.stage.hiddenHeading}
-        className="hud-stage-content relative z-20 flex w-full flex-1 flex-col items-center justify-center gap-3 px-4 py-4 pt-[clamp(6.5rem,24svh,11rem)] text-center sm:gap-4 sm:pt-[clamp(7.5rem,22svh,11rem)] md:px-16 lg:pl-[240px] lg:pr-20 lg:pt-[clamp(5.5rem,18vh,10rem)]"
+        className="hud-stage-content relative z-20 flex w-full flex-1 flex-col items-center lg:items-start justify-start gap-3 px-4 py-4 pt-2 text-center sm:gap-4 sm:pt-4 md:px-16 lg:pl-[240px] lg:pr-20 lg:pt-6"
       >
         <h1 className="sr-only">{siteContent.stage.hiddenHeading}</h1>
 
         <div
           className={
             activePanel === null
-              ? "flex w-full min-w-0 max-w-[480px] flex-col items-center gap-3.5 opacity-100 transition-opacity duration-200 sm:gap-4"
-              : "pointer-events-none flex w-full min-w-0 max-w-[480px] flex-col items-center gap-3.5 opacity-0 transition-opacity duration-200 sm:gap-4"
+              ? "flex w-full min-w-0 max-w-[480px] flex-col items-center lg:items-start lg:text-left gap-3.5 opacity-100 transition-opacity duration-200 sm:gap-4"
+              : "pointer-events-none flex w-full min-w-0 max-w-[480px] flex-col items-center lg:items-start lg:text-left gap-3.5 opacity-0 transition-opacity duration-200 sm:gap-4"
           }
         >
           <BootLine text={siteContent.stage.bootLine} active={introActive} />
@@ -574,6 +659,14 @@ export function HomeExperience({
               {siteContent.venue}
             </p>
           </div>
+
+          <h2 className="max-w-[12ch] font-display text-[clamp(2.6rem,6.5vw,5rem)] font-bold leading-[0.95] text-[var(--color-text)]">
+            Forging the future of <span className="text-[var(--color-accent)]">every material</span>
+          </h2>
+          <p className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--color-muted)]">
+            Metallum 8.0, the annual technical festival of Metallurgy and
+            Materials Engineering, IIEST Shibpur, 2027.
+          </p>
 
           <Countdown
             targetIso={siteContent.startDateIso}
@@ -710,6 +803,8 @@ export function HomeExperience({
         onClose={handleClosePanel}
       />
       </div>
+
+      <ForgeSections events={events} siteSections={siteSections} />
     </div>
   );
 }

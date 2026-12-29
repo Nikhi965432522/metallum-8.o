@@ -15,7 +15,7 @@ export function PreviewCard({ item, summary, topOffset }: PreviewCardProps) {
     <div
       aria-hidden="true"
       style={topOffset !== null ? { top: `${topOffset}px` } : undefined}
-      className="hud-card-clip pointer-events-none fixed left-[228px] z-40 hidden w-[280px] -translate-y-1/2 bg-[var(--color-border)] p-[1px] transition-opacity duration-150 lg:block"
+      className="hud-card-clip pointer-events-none fixed left-[228px] z-40 hidden w-[280px] -translate-y-1/2 drop-shadow-[0_8px_24px_rgba(65,105,225,0.25)] bg-[linear-gradient(135deg,#C0C5CC_0%,#3a4049_35%,#20242b_65%,#4169E1_100%)] p-[1px] transition-opacity duration-150 lg:block"
     >
       <div className="hud-card-clip bg-[var(--color-surface)] p-4 shadow-[inset_0_1px_0_var(--color-specular)] lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md">
         <div className="flex items-center justify-between gap-2">

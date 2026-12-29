@@ -25,7 +25,7 @@ export function TeamPanel({
           <div key={group.id} className="space-y-6">
             {groupIndex > 0 ? <SlashDivider /> : null}
             <section className="space-y-3">
-            <h3 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+            <h3 className="text-center font-display text-[28px] font-bold uppercase text-[var(--color-text)]">
               {group.title}
             </h3>
 
@@ -45,9 +45,11 @@ export function TeamPanel({
                   return (
                     <article
                       key={`${member.group}-${member.name}`}
-                      className="space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4"
+                      className="group space-y-4 rounded-[28px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] p-5 text-center backdrop-blur-md transition duration-300 hover:-translate-y-2 hover:border-[var(--color-accent)] hover:shadow-[0_20px_40px_-18px_rgba(65,105,225,0.7)] motion-reduce:hover:translate-y-0"
                     >
-                      <div className="relative aspect-square w-full overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
+                      <div className="relative mx-auto aspect-square w-full max-w-[112px]">
+                        <div aria-hidden="true" className="absolute inset-0 rounded-full bg-[conic-gradient(#4169E1,#9DB4FF,transparent_55%,#4169E1)] group-hover:animate-spin motion-reduce:animate-none" />
+                        <div className="absolute inset-[5px] overflow-hidden rounded-full bg-[var(--color-surface)]">
                         {hasPhoto ? (
                           <>
                             <Image
@@ -56,11 +58,11 @@ export function TeamPanel({
                               fill
                               sizes="(max-width: 640px) 100vw, 240px"
                               unoptimized={isSvg || isRemote}
-                              className="object-cover grayscale contrast-125"
+                              className="object-cover grayscale contrast-125 transition duration-300 group-hover:scale-105 group-hover:grayscale-0"
                             />
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 bg-[#FF6A1A]/15 mix-blend-multiply"
+                              className="pointer-events-none absolute inset-0 bg-[#4169E1]/15 mix-blend-multiply transition-opacity duration-300 group-hover:opacity-0"
                             />
                           </>
                         ) : (
@@ -70,6 +72,7 @@ export function TeamPanel({
                             </span>
                           </div>
                         )}
+                        </div>
                       </div>
 
                       <div className="space-y-1">
@@ -95,7 +98,7 @@ export function TeamPanel({
                 })}
               </div>
             ) : (
-              <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+              <div className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] backdrop-blur-md shadow-[inset_0_1px_0_var(--color-specular),0_5px_0_rgba(0,0,0,0.14),0_18px_30px_-14px_rgba(0,0,0,0.4)] p-5">
                 <p className="text-[14px] text-[var(--color-muted)]">
                   {group.emptyMessage}
                 </p>

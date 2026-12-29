@@ -114,8 +114,8 @@ export function PanelShell({
         aria-label={item ? item.label : "Panel"}
         className={
           isOpen
-            ? "hud-panel-clip visible fixed inset-0 z-50 flex h-[100dvh] w-full translate-x-0 bg-[var(--color-border)] p-[1px] opacity-100 transition-[transform,opacity] duration-300 ease-out lg:inset-y-0 lg:left-[220px] lg:right-auto lg:z-30 lg:h-auto lg:w-[min(560px,calc(100vw-220px))]"
-            : "hud-panel-clip invisible pointer-events-none fixed inset-0 z-50 flex h-[100dvh] w-full -translate-x-full bg-[var(--color-border)] p-[1px] opacity-0 transition-[transform,opacity,visibility] duration-300 ease-out lg:inset-y-0 lg:left-[220px] lg:right-auto lg:z-30 lg:h-auto lg:w-[min(560px,calc(100vw-220px))]"
+            ? "hud-panel-clip visible fixed inset-0 z-50 flex h-[100dvh] w-full translate-x-0 bg-[linear-gradient(135deg,#C0C5CC_0%,#3a4049_35%,#20242b_65%,#4169E1_100%)] p-[1px] opacity-100 transition-[transform,opacity] duration-300 ease-out lg:inset-y-0 lg:left-[220px] lg:right-auto lg:z-30 lg:h-auto lg:w-[min(560px,calc(100vw-220px))]"
+            : "hud-panel-clip invisible pointer-events-none fixed inset-0 z-50 flex h-[100dvh] w-full -translate-x-full bg-[linear-gradient(135deg,#C0C5CC_0%,#3a4049_35%,#20242b_65%,#4169E1_100%)] p-[1px] opacity-0 transition-[transform,opacity,visibility] duration-300 ease-out lg:inset-y-0 lg:left-[220px] lg:right-auto lg:z-30 lg:h-auto lg:w-[min(560px,calc(100vw-220px))]"
         }
       >
         <div className="hud-panel-clip flex h-full w-full flex-col bg-[var(--color-surface)] shadow-[inset_0_1px_0_var(--color-specular)] lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md">
@@ -140,7 +140,7 @@ export function PanelShell({
                 </svg>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-0 left-0 h-[1px] w-24 bg-[var(--color-accent)]"
+                  className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-40 bg-gradient-to-r from-[#4169E1] to-[#6C8CFF]"
                 />
 
                 <div className="relative z-10 flex min-w-0 items-center gap-2">
@@ -160,7 +160,7 @@ export function PanelShell({
                   type="button"
                   onClick={onClose}
                   aria-label="Close panel"
-                  className="hud-btn-press relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                  className="hud-btn-press relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C8CFF]"
                 >
                   <span className="hud-btn-clip inline-flex h-[44px] w-[44px] bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
                     <span className="hud-btn-clip inline-flex h-full w-full items-center justify-center bg-[var(--color-bg)] font-mono text-[14px] font-semibold text-[var(--color-text)]">
@@ -182,7 +182,7 @@ export function PanelShell({
                   <h2
                     ref={headingRef}
                     tabIndex={-1}
-                    className="min-w-0 break-words -skew-x-6 font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none motion-reduce:skew-x-0 sm:text-[36px] md:text-[44px]"
+                    className="min-w-0 break-words -skew-x-6 font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] drop-shadow-[0_0_14px_rgba(65,105,225,0.35)] outline-none motion-reduce:skew-x-0 sm:text-[36px] md:text-[44px]"
                   >
                     {item.label}
                   </h2>

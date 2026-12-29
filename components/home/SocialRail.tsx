@@ -30,7 +30,7 @@ export function SocialRail() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={item.label}
-              className={`group relative inline-flex h-10 w-10 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] ${SOCIAL_BULGE_BASE_CLASS} ${SOCIAL_BRAND_HOVER_CLASS[item.platform]}`}
+              className={`group relative inline-flex h-10 w-10 items-center justify-center rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)]/80 backdrop-blur-md transition-shadow hover:shadow-[0_0_16px_rgba(59,130,246,0.55)] text-[var(--color-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] ${SOCIAL_BULGE_BASE_CLASS} ${SOCIAL_BRAND_HOVER_CLASS[item.platform]}`}
             >
               <SocialIcon platform={item.platform} branded />
               <span
